@@ -143,13 +143,21 @@ export default function MessageInput({ onSendText, onSendMedia }) {
             </svg>
           </button>
 
-          <input
+<input
             className="flex-1 rounded-full px-4 py-2.5 bg-white outline-none text-[15px]"
             placeholder={uploading ? "Uploading..." : "Type a message"}
             value={text}
             disabled={uploading}
             onChange={(e) => setText(stripEmojis(e.target.value))}
             onKeyDown={handleKeyDown}
+            type="text"
+            name="chat-msg-field"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="sentences"
+            spellCheck="false"
+            data-lpignore="true"
+            data-form-type="other"
           />
         </>
       )}

@@ -10,9 +10,9 @@ export default function Chat({ user, otherUser, token, onLogout }) {
   const [presence, setPresence] = useState({ isOnline: false, lastSeen: null });
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
-  const bottomRef = useRef(null);
+const bottomRef = useRef(null);
   const socketRef = useRef(null);
-
+  const scrollContainerRef = useRef(null);
   // ---- initial load: history + other user's presence ----
   useEffect(() => {
     (async () => {
@@ -72,10 +72,25 @@ export default function Chat({ user, otherUser, token, onLogout }) {
     };
   }, [token, otherUser.username]);
 
-  // ---- auto-scroll to bottom on new messages ----
+// ---- auto-scroll to bottom on new messages ----
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
+
+  // ---- keep input above the mobile keyboard when it opens ----
+  useEffect(() => {
+    if (!window.visualViewport) return;
+    const vv = window.visualViewport;
+    const onResize = () => {
+      // when the keyboard opens, visualViewport height shrinks —
+      // scroll the chat to bottom so the input + latest message stay visible above it
+      requestAnimationFrame(() => {
+        bottomRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
+      });
+    };
+    vv.addEventListener("resize", onResize);
+    return () => vv.removeEventListener("resize", onResize);
+  }, []);
 
   // ---- mark incoming messages as seen while the chat is open/focused ----
   useEffect(() => {
@@ -143,8 +158,8 @@ const handleLongPressMessage = (id) => {
     setSelectMode(false);
   };
 
-  return (
-    <div className="h-screen w-full flex flex-col bg-[#efeae2] overflow-x-hidden">
+return (
+    <div className="h-dvh w-full flex flex-col bg-[#efeae2] overflow-hidden">
       <ChatHeader
         otherUser={otherUser}
         presence={presence}
@@ -160,7 +175,10 @@ const handleLongPressMessage = (id) => {
         onDeleteSelected={handleDeleteSelected}
       />
 
-<div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar py-3 min-w-0">
+<div
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar py-3 min-w-0"
+      >
         {messages.length === 0 && (
           <p className="text-center text-gray-400 text-sm mt-10">No messages yet. Say hi!</p>
         )}

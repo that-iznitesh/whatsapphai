@@ -150,8 +150,12 @@ export default function MessageInput({ onSendText, onSendMedia }) {
             disabled={uploading}
             onChange={(e) => setText(stripEmojis(e.target.value))}
             onKeyDown={handleKeyDown}
+            onFocus={(e) => e.target.removeAttribute("readOnly")}
+            onBlur={(e) => e.target.setAttribute("readOnly", "true")}
+            readOnly
             type="text"
-            name="chat-msg-field"
+            name={`msg-${Date.now()}`}
+            id={`msg-field-no-autofill`}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="sentences"
